@@ -17,4 +17,4 @@ See `SUMMARY.md` for laws, limits, and next falsifiable steps. Preregistrations 
 
 ## Play the game 🎮
 
-Open [`game.html`](game.html) in a browser — no install. Test A alone, B alone, OR, and AND (dual) on the same wave of legit neighbours and attacks, then unlock the Make100 wave with retry and review-queue tools. Same measured laws as the audits: OR is the union of holes, AND false-accept 0.000, metrics never gate.
+Open [`game.html`](game.html) in a browser — no install. Test A alone, B alone, OR, and AND (dual) on the same wave of legit neighbours and attacks, then unlock the Make100 wave with retry and review-queue tools, and the Round3 side-channel wave (oracle probing, timing, delegation, accessibility, offline sync, federation — V2 24/24). Same measured laws as the audits: OR is the union of holes, AND false-accept 0.000, metrics never gate.

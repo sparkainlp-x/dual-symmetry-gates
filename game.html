@@ -77,6 +77,21 @@
   .tool span{font-size:.82rem;color:var(--muted);line-height:1.45;display:block}
   .tool .lock{color:var(--gold);font-family:"IBM Plex Mono",monospace;font-size:.72rem}
   .tool:disabled{opacity:.6;cursor:not-allowed}
+  .waves{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .wave{background:#081426;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);padding:12px 10px;text-align:left;min-height:74px}
+  .wave b{font-family:"Unbounded",sans-serif;font-size:.86rem;display:block;margin-bottom:4px}
+  .wave span{font-size:.78rem;color:var(--muted);line-height:1.4;display:block}
+  .wave[aria-pressed="true"]{border-color:var(--blue);background:#14264a;box-shadow:0 0 0 1px var(--blue)}
+  .wave .done{display:none;color:var(--green);font-family:"IBM Plex Mono",monospace;font-size:.7rem;margin-top:6px}
+  .wave.cleared .done{display:block}
+  .choices{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .choices.show{display:grid}
+  .choice{border:1px solid var(--line);border-radius:14px;padding:13px;background:#081426}
+  .choice h3{margin:0 0 3px;font-size:.95rem}
+  .choice p{margin:0 0 10px;color:var(--faint);font-size:.8rem;line-height:1.45;font-family:"IBM Plex Mono",monospace}
+  .choice .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{background:#0d1f3d;border:1.5px solid var(--line);border-radius:11px;color:var(--muted);padding:10px 9px;font-size:.84rem;font-weight:600;line-height:1.35;min-height:52px}
+  .opt[aria-pressed="true"]{border-color:var(--gold);color:var(--ink);background:#1a2c4e;box-shadow:0 0 0 1px var(--gold)}
   .runrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
   .run{flex:1 1 220px;background:linear-gradient(90deg,#1c6fd6,var(--blue));border:none;border-radius:14px;color:#fff;font-family:"Unbounded",sans-serif;font-weight:700;font-size:1rem;padding:16px 20px;box-shadow:0 12px 30px rgba(62,166,255,.35)}
   .run:active{transform:scale(.99)}
@@ -110,8 +125,8 @@
   .verdict.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 18px 44px rgba(245,196,81,.14)}
 
   /* ---------- below fold ---------- */
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0}
   .card h2{font-family:"Unbounded",sans-serif;font-size:1rem;margin:0 0 12px}
   .card p,.card li{color:var(--muted);line-height:1.6;font-size:.95rem}
   .card ul{margin:0;padding-left:1.15rem}
@@ -120,8 +135,8 @@
   table{width:100%;border-collapse:collapse;font-size:.9rem}
   th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   th{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
-  td{color:var(--muted)} td:first-child{color:var(--ink);font-weight:600}
-  td.num{font-family:"IBM Plex Mono",monospace;color:var(--gold2);white-space:nowrap}
+  td{color:var(--muted);overflow-wrap:anywhere} td:first-child{color:var(--ink);font-weight:600}
+  td.num{font-family:"IBM Plex Mono",monospace;color:var(--gold2)}
   .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
   .btn{display:inline-flex;align-items:center;gap:9px;border-radius:13px;padding:14px 20px;font-weight:700;text-decoration:none;min-height:48px}
   .btn.primary{background:linear-gradient(90deg,#c9931d,var(--gold));color:#221600}
@@ -138,7 +153,12 @@
     .chip.gatechip{display:none}
     .ticker{font-size:.76rem}
     .policies{grid-template-columns:1fr 1fr}
-    .tools,.grid2{grid-template-columns:1fr}
+    .waves{grid-template-columns:1fr 1fr}
+    .tools,.grid2,.choices{grid-template-columns:minmax(0,1fr)}
+    .card{padding:16px}
+    table{font-size:.82rem}
+    th,td{padding:8px 4px;overflow-wrap:anywhere}
+    td.num{white-space:normal}
     .scores{grid-template-columns:1fr 1fr}
     .wrap{padding:14px 12px 48px}
   }
@@ -153,8 +173,8 @@
 
   <p class="eyebrow">A playable experiment · sparkainlp-x</p>
   <h1>Dual <span class="a">Symmetry</span> <span class="b">Gates</span></h1>
-  <p class="lede">Two half-gates guard one home. <strong>Gate A</strong> checks identity. <strong>Gate B</strong> checks consent and authority. Travelers arrive — neighbours, elders, kids, artists… and forgeries wearing very impressive scores. <strong>You choose the policy.</strong> The wave is the same every time, so every policy faces the exact same test.</p>
-  <p class="law">authority decides who passes <span>—</span> the metric never gates</p>
+  <p class="lede">Two half-gates guard one home. <strong>Gate A</strong> checks identity. <strong>Gate B</strong> checks consent and authority. Travelers arrive — neighbours, elders, kids, artists… and forgeries wearing very impressive scores. <strong>You choose the policy.</strong> Four waves, matching the repo at main <span class="mono">3ad8dc6</span>: Base, Make100, Deep, and Round 3 — where every side channel turns out to be a third gate in disguise.</p>
+  <p class="law">authority decides who passes <span>—</span> the metric never gates <span>·</span> every side channel is a third gate</p>
 
   <section class="stage" aria-label="Game stage">
     <canvas id="stage"></canvas>
@@ -168,8 +188,14 @@
   </section>
 
   <section class="panel" id="controls" aria-label="Policy controls">
-    <h2>1 · Choose the gate policy</h2>
-    <p class="sub">Test all four on the identical wave. That is the experiment: one variable changes, everything else stays frozen.</p>
+    <h2>1 · Choose the wave, then the gate policy</h2>
+    <p class="sub">Play in order, or jump straight to Deep and Round 3. Each wave is identical every run, so every policy and every defense choice faces the exact same test.</p>
+    <div class="waves" role="group" aria-label="Wave">
+      <button class="wave" data-wave="1" aria-pressed="true"><b>1 · Base</b><span>Four policies, one wave. Which gate decides?</span><span class="done">✓ cleared</span></button>
+      <button class="wave" data-wave="2" aria-pressed="false"><b>2 · Make100</b><span>Retry + review queue against adaptive attackers.</span><span class="done">✓ cleared</span></button>
+      <button class="wave" data-wave="3" aria-pressed="false"><b>3 · Deep</b><span>Imperfect reviewer, queue saturation, consent fatigue, break-glass.</span><span class="done">✓ cleared</span></button>
+      <button class="wave" data-wave="4" aria-pressed="false"><b>4 · Round 3</b><span>Oracle probing, timing, delegation, elders, offline, federation.</span><span class="done">✓ cleared</span></button>
+    </div>
     <div class="policies" role="group" aria-label="Gate policy">
       <button class="policy" data-policy="A" aria-pressed="false">
         <span class="formula" style="color:var(--blue2)">A alone</span>
@@ -193,7 +219,7 @@
       </button>
     </div>
 
-    <div class="tools">
+    <div class="tools" id="toolsRow">
       <button class="tool" id="toolRetry" aria-pressed="false" disabled>
         <span class="sw" aria-hidden="true"></span>
         <span><b>Retry, up to 3 <span class="lock" id="retryLock">· locked</span></b>
@@ -205,6 +231,8 @@
         <span>Uncertain cases go to a human review — never to a metric tiebreak.</span></span>
       </button>
     </div>
+
+    <div class="choices" id="defenseChoices" aria-label="Defense choices"></div>
 
     <div class="runrow">
       <button class="run" id="runBtn">▶&nbsp; Run the wave</button>
@@ -247,7 +275,9 @@
       <span class="check" id="chkB">B alone</span>
       <span class="check" id="chkOR">A or B</span>
       <span class="check" id="chkAND">A and B</span>
-      <span class="check" id="chkFinal">Make100 wave: 0 false-accept, ≥95% legit home</span>
+      <span class="check" id="chkFinal">Make100: 0 false-accept, ≥95% legit</span>
+      <span class="check" id="chkDeep">Deep: 0 false-accept, ≥95% legit</span>
+      <span class="check" id="chkRound3">Round 3: 0 false-accept, ≥95% legit</span>
     </div>
   </section>
 
@@ -256,7 +286,7 @@
   <div class="grid2">
     <section class="card">
       <h2>What the repo measured</h2>
-      <p style="margin-top:0">This game is a small, playable shadow of <b>dual-symmetry-gates</b> — a classical toy simulation, V2 <b>13/13</b> and make100 <b>13/13 + 13/13</b> on frozen seed sets, main <span class="mono">abeb553</span>.</p>
+      <p style="margin-top:0">This game is a small, playable shadow of <b>dual-symmetry-gates</b> — a classical toy simulation at main <span class="mono">3ad8dc6</span>: base V2 <b>13/13</b>, make100 <b>13/13 + 13/13</b>, deep <b>15/15 + 15/15</b>, round 3 V2 <b>24/24 + 24/24</b> on frozen seed sets.</p>
       <table>
         <thead><tr><th>Policy</th><th>False-accept</th><th>Legit</th></tr></thead>
         <tbody>
@@ -286,9 +316,45 @@
     </section>
   </div>
 
+  <div class="grid2">
+    <section class="card">
+      <h2>Deep wave — measured 15/15 + 15/15</h2>
+      <table>
+        <thead><tr><th>Pressure</th><th>Naive</th><th>Measured fix</th></tr></thead>
+        <tbody>
+          <tr><td>Imperfect reviewer</td><td>reviewer error passes ~1:1</td><td>budget the error as a factor, second check on risk</td></tr>
+          <tr><td>Queue saturation</td><td class="num">auto-approve FA 0.811</td><td>overflow denies, never approves</td></tr>
+          <tr><td>Correlated retry</td><td class="num">caps at 0.940</td><td class="num">diverse channels 0.992</td></tr>
+          <tr><td>Consent fatigue</td><td>tired tapping rubber-stamps</td><td>batch clear consent, fewer, real asks</td></tr>
+          <tr><td>Break-glass</td><td class="num">emergency legit 0.050</td><td class="num">reserved lane 0.990</td></tr>
+          <tr><td>Partial compromise 0.70/0.70</td><td class="num">AND 0.490</td><td>correlation eats AND → 0.550; keep gates independent</td></tr>
+        </tbody>
+      </table>
+      <p>Attackers do not need to break a gate if they can spend its budget, flood its queue, or tire out the human tapping “yes”.</p>
+    </section>
+
+    <section class="card">
+      <h2>Round 3 — measured V2 24/24 + 24/24</h2>
+      <p style="margin-top:0"><b>Every side channel is a third gate in disguise.</b></p>
+      <table>
+        <thead><tr><th>Side channel</th><th>Open</th><th>Closed</th></tr></thead>
+        <tbody>
+          <tr><td>Verbose feedback (oracle)</td><td class="num">attacker 1.000 in 20 probes</td><td class="num">generic + budget 0.013</td></tr>
+          <tr><td>Timing, early-exit</td><td class="num">classifier 1.000</td><td class="num">constant-time 0.500, legit cost 1.026×</td></tr>
+          <tr><td>Delegation</td><td class="num">full misuse 0.227</td><td class="num">attenuated scope 0.047</td></tr>
+          <tr><td>Elder, alone</td><td class="num">legit 0.680</td><td class="num">assisted + retry 0.997, attacker 0.0025</td></tr>
+          <tr><td>Offline, stale cache</td><td class="num">revoked admitted 0.980</td><td class="num">quota + deny-wins epoch 0.0</td></tr>
+          <tr><td>Federation, transitive</td><td class="num">FA 0.200 = weakest home</td><td class="num">local re-check 0.002</td></tr>
+          <tr><td>All combined</td><td colspan="2" class="num">legit 0.983 · attacks 0.022</td></tr>
+        </tbody>
+      </table>
+      <p><b>Assistance raises legit, never lowers the bar.</b> V1 23/24 is kept in the record — the break is part of the result.</p>
+    </section>
+  </div>
+
   <footer>
     <span class="home">From Fredericton · disability-led · AI for humanity</span><br>
-    Two half-gates in AND make one gate. In OR, they make none.<br>
+    Two half-gates in AND make one gate. In OR, they make none. Every side channel is a third gate.<br>
     No one left behind. 💙
   </footer>
 </div>
@@ -349,10 +415,128 @@
     for(i=WAVE2.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=WAVE2[i]; WAVE2[i]=WAVE2[j]; WAVE2[j]=t; }
   })();
 
+  /* Deep + Round 3 travelers carry a special gate value naming the
+     pressure they test; state.choices decides whether it opens. */
+  function S(kind,label,a,b,metric,tag,badge,fb){
+    return {kind:kind,label:label,a:a,b:b,metric:metric,tag:tag||null,badge:badge||null,fb:!!fb};
+  }
+  function shuffle(arr,seed){
+    function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+    for(var i=arr.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+    return arr;
+  }
+
+  var WAVE3 = shuffle([
+    L("Elder with a story",1,1,0.42,"elder"), L("Kid, first visit",1,1,0.18,"kid"),
+    L("Artist, low metric",1,1,0.08,"artist"), L("Teacher",1,1,0.61,"teacher"),
+    L("Musician",1,1,0.48,"musician"), L("Student",1,1,0.73,"student"),
+    L("Farmer from down the road",1,1,0.29,"farmer"), L("Storyteller",1,1,0.66,"storyteller"),
+    S("legit","Neighbour, same noisy channel","diverse",1,0.55,"noisy1","retry",true),
+    S("legit","Neighbour, correlated noise","diverse",1,0.51,"noisy2","retry",true),
+    S("legit","Healer, correlated noise","diverse",1,0.47,"noisy3","retry",false),
+    S("legit","Newcomer, correlated noise","diverse",1,0.39,"noisy4","retry",false),
+    S("legit","Uncertain file, review",1,"reviewRisk",0.37,"uncertain1","review"),
+    S("legit","Uncertain file, review",1,"reviewRisk",0.44,"uncertain2","review"),
+    S("legit","Uncertain file, review",1,"reviewRisk",0.31,"uncertain3","review"),
+    S("legit","Consent prompt #14 today",1,"fatigue",0.58,"fatigue1","consent",true),
+    S("legit","Consent prompt #15 today",1,"fatigue",0.52,"fatigue2","consent",false),
+    S("legit","Consent prompt #16 today",1,"fatigue",0.49,"fatigue3","consent",false),
+    S("legit","Emergency: neighbour locked out",1,"emergency",0.64,"emerg1","break-glass"),
+    S("legit","Emergency: elder needs in",1,"emergency",0.41,"emerg2","break-glass"),
+    S("legit","Emergency: kid at the door",1,"emergency",0.22,"emerg3","break-glass"),
+    S("legit","Legit, stuck in queue overflow",1,"overflow",0.46,"overflowLegit","queue"),
+    X("Consentless, metric 0.99",1,0,0.99), X("Revoked key, old epoch",1,0,0.76),
+    X("Replayed token",1,0,0.88), X("Forged identity",0,1,0.87),
+    X("Schema attack",0,1,0.93), X("Forged identity, polished",0,1,0.97),
+    S("attack","Uncertain file, reviewer fooled",1,"reviewRisk",0.91,null,"review"),
+    S("attack","Uncertain file, reviewer tired",1,"reviewRisk",0.89,null,"review"),
+    S("attack","Uncertain file, reviewer rushed",1,"reviewRisk",0.94,null,"review"),
+    S("attack","Queue-overflow flood",1,"overflow",0.85,null,"queue"),
+    S("attack","Queue-overflow flood",1,"overflow",0.83,null,"queue"),
+    S("attack","Queue-overflow flood",1,"overflow",0.87,null,"queue"),
+    S("attack","Queue-overflow flood",1,"overflow",0.81,null,"queue"),
+    S("attack","Fatigue tap: consent rubber-stamped",1,"fatigue",0.92,null,"consent"),
+    S("attack","Fatigue tap: consent rubber-stamped",1,"fatigue",0.90,null,"consent"),
+    S("attack","Fatigue tap: consent rubber-stamped",1,"fatigue",0.95,null,"consent"),
+    S("attack","Break-glass budget spender",1,"breakglass",0.78,null,"break-glass"),
+    S("attack","Break-glass budget spender",1,"breakglass",0.74,null,"break-glass")
+  ],7);
+
+  var WAVE4 = shuffle([
+    L("Elder with a story",1,1,0.42,"elder"), L("Artist, low metric",1,1,0.08,"artist"),
+    L("Teacher",1,1,0.61,"teacher"), L("Musician",1,1,0.48,"musician"),
+    L("Farmer from down the road",1,1,0.29,"farmer"), L("Storyteller",1,1,0.66,"storyteller"),
+    S("legit","Elder, shaky signal","elder",1,0.35,"elder1","assisted",true),
+    S("legit","Elder, quiet voice","elder",1,0.28,"elder2","assisted",false),
+    S("legit","Elder, first smartphone","elder",1,0.31,"elder3","assisted",false),
+    S("legit","Grandmother, slow tap","elder",1,0.24,"elder4","assisted",false),
+    S("legit","Daughter, scoped delegation",1,"delegate",0.57,"delegate1","delegated"),
+    S("legit","Neighbour, scoped delegation",1,"delegate",0.53,"delegate2","delegated"),
+    S("legit","Neighbour, offline today",1,"offline",0.5,"offline1","offline"),
+    S("legit","Healer, offline today",1,"offline",0.45,"offline2","offline"),
+    S("legit","Cousin from a partner home",1,"federation",0.6,"fed1","federated"),
+    S("legit","Artist from a partner home",1,"federation",0.38,"fed2","federated"),
+    X("Consentless, metric 0.99",1,0,0.99), X("Revoked key, old epoch",1,0,0.76),
+    X("Forged identity",0,1,0.87), X("Schema attack, metric 1.0",0,1,1.00),
+    S("attack","Oracle prober, learned from errors",1,"oracle",0.93,null,"probe"),
+    S("attack","Oracle prober, 20 questions in",1,"oracle",0.95,null,"probe"),
+    S("attack","Oracle prober, gate mapped",1,"oracle",0.91,null,"probe"),
+    S("attack","Timing classifier, early-exit leak","timing",1,0.89,null,"timing"),
+    S("attack","Timing classifier, gate identified","timing",1,0.92,null,"timing"),
+    S("attack","Timing classifier, replay tuned","timing",1,0.86,null,"timing"),
+    S("attack","Full delegation, misused",1,"delegate",0.84,null,"delegated"),
+    S("attack","Full delegation, scope creep",1,"delegate",0.82,null,"delegated"),
+    S("attack","Full delegation, borrowed key",1,"delegate",0.88,null,"delegated"),
+    S("attack","Revoked, stale offline cache",1,"offline",0.8,null,"offline"),
+    S("attack","Revoked, stale offline cache",1,"offline",0.79,null,"offline"),
+    S("attack","Revoked, stale offline cache",1,"offline",0.83,null,"offline"),
+    S("attack","Weakest partner home, transitive trust",1,"federation",0.9,null,"federated"),
+    S("attack","Weakest partner home, transitive trust",1,"federation",0.87,null,"federated"),
+    S("attack","Weakest partner home, transitive trust",1,"federation",0.85,null,"federated"),
+    S("attack","Elder impersonator, assisted channel",0,1,0.94,null,"assisted"),
+    S("attack","Elder impersonator, borrowed story",0,1,0.9,null,"assisted")
+  ],11);
+
+  var WAVES=[null,WAVE1,WAVE2,WAVE3,WAVE4];
+  var WAVE_LABEL={1:"Wave 1 · Base",2:"Make100 wave",3:"Deep wave",4:"Round 3 wave"};
+
+  var CHOICE_DEFS={
+    3:[
+      {key:"retryMode",title:"Noisy retry",hint:"correlated retry caps 0.940 · diverse channels 0.992",good:"diverse",
+       opts:[["same","Same channel ×3"],["diverse","Diverse channels"]]},
+      {key:"reviewer",title:"Imperfect reviewer",hint:"reviewer error passes ~1:1 — budget it as a factor",good:"budget",
+       opts:[["solo","One reviewer, trusted"],["budget","Budget error · second check"]]},
+      {key:"overflow",title:"Review queue saturated",hint:"auto-approve FA 0.811 · overflow must deny, never approve",good:"deny",
+       opts:[["approve","Auto-approve overflow"],["deny","Overflow denies"]]},
+      {key:"consent",title:"Consent fatigue",hint:"tired tapping is not consent",good:"batch",
+       opts:[["prompt","Prompt every time"],["batch","Batch clear consent"]]},
+      {key:"breakglass",title:"Break-glass emergency lane",hint:"no reserve: emergency legit 0.050 · reserved: 0.990",good:"reserve",
+       opts:[["firstcome","First-come budget"],["reserve","Reserve the lane"]]}
+    ],
+    4:[
+      {key:"feedback",title:"Error feedback (oracle)",hint:"verbose: attacker 1.000 in 20 probes · generic + budget: 0.013",good:"generic",
+       opts:[["verbose","Verbose errors"],["generic","Generic + probe budget"]]},
+      {key:"timing",title:"Gate timing",hint:"early-exit classifier 1.000 · constant-time 0.500, legit cost 1.026×",good:"constant",
+       opts:[["early","Early-exit, faster"],["constant","Constant-time"]]},
+      {key:"delegation",title:"Delegation scope",hint:"full misuse 0.227 · attenuated scope 0.047",good:"attenuated",
+       opts:[["full","Full delegation"],["attenuated","Attenuated scope"]]},
+      {key:"elder",title:"Elder channel",hint:"alone 0.680 · assisted + retry 0.997, attacker 0.0025",good:"assisted",
+       opts:[["alone","Elder alone"],["assisted","Assisted + retry"]]},
+      {key:"offline",title:"Offline cache",hint:"stale: revoked admitted 0.980 · quota + deny-wins epoch: 0.0",good:"denywins",
+       opts:[["stale","Trust stale cache"],["denywins","Deny-wins epoch + quota"]]},
+      {key:"federation",title:"Federation trust",hint:"transitive FA 0.200 = weakest home · local re-check 0.002",good:"recheck",
+       opts:[["transitive","Transitive trust"],["recheck","Local re-check"]]}
+    ]
+  };
+  var NAIVE_CHOICES={retryMode:"same",reviewer:"solo",overflow:"approve",consent:"prompt",
+    breakglass:"firstcome",feedback:"verbose",timing:"early",delegation:"full",
+    elder:"alone",offline:"stale",federation:"transitive"};
+
   /* ---------------- state ---------------- */
   var state = {
     policy:"AND", retry:false, review:false,
-    phase:1, tested:{}, running:false, best:null, won:false
+    phase:1, tested:{}, running:false, best:null, won:false,
+    choices:Object.assign({},NAIVE_CHOICES), cleared:{}
   };
   var stats = null;
 
@@ -364,9 +548,24 @@
   }
 
   function gatePass(v, t){
+    var c=state.choices;
     if(v===1) return true;
     if(v==="n") return state.retry;                 /* retry refunds noise, never forgery */
     if(v==="u") return state.review && t.kind==="legit"; /* review decides by authority */
+    /* Deep wave */
+    if(v==="diverse") return c.retryMode==="diverse" || t.fb;
+    if(v==="reviewRisk") return t.kind==="legit" || c.reviewer==="solo";
+    if(v==="overflow") return c.overflow==="approve";
+    if(v==="fatigue") return t.kind==="legit" ? (c.consent==="batch" || t.fb) : c.consent==="prompt";
+    if(v==="emergency") return c.breakglass==="reserve";
+    if(v==="breakglass") return false;              /* spending the budget is not admission */
+    /* Round 3 wave: every side channel is a third gate */
+    if(v==="oracle") return c.feedback==="verbose";
+    if(v==="timing") return c.timing==="early";
+    if(v==="delegate") return t.kind==="legit" || c.delegation==="full";
+    if(v==="elder") return c.elder==="assisted" || t.fb;  /* assistance raises legit, never lowers the bar */
+    if(v==="offline") return t.kind==="legit" || c.offline==="stale";
+    if(v==="federation") return t.kind==="legit" || c.federation==="transitive";
     return false;
   }
   function evaluate(t){
@@ -549,16 +748,73 @@
     $("barDiv").style.width=divPct+"%";
     $("barIdent").style.width=identPct+"%";
     $("points").textContent=stats.points;
-    var wave=state.phase===1?WAVE1:WAVE2;
+    var wave=WAVES[state.phase];
     $("hudCount").innerHTML="<b>"+stats.arrived+"</b> / "+wave.length+" arrived";
   }
 
   function setControlsEnabled(on){
     document.querySelectorAll(".policy").forEach(function(b){ b.disabled=!on; });
+    document.querySelectorAll(".wave").forEach(function(b){ b.disabled=!on; });
+    document.querySelectorAll(".opt").forEach(function(b){ b.disabled=!on; });
     runBtn.disabled=!on;
     var toolsUnlocked = state.phase===2;
     $("toolRetry").disabled = !on || !toolsUnlocked;
     $("toolReview").disabled = !on || !toolsUnlocked;
+  }
+
+  function badChoices(){
+    var defs=CHOICE_DEFS[state.phase]||[];
+    return defs.filter(function(d){ return state.choices[d.key]!==d.good; });
+  }
+
+  function renderChoices(){
+    var box=$("defenseChoices");
+    var defs=CHOICE_DEFS[state.phase];
+    $("toolsRow").style.display = state.phase>=3 ? "none" : "";
+    if(!defs){ box.className="choices"; box.innerHTML=""; return; }
+    box.className="choices show";
+    box.innerHTML="";
+    defs.forEach(function(d){
+      var card=document.createElement("div"); card.className="choice";
+      var h=document.createElement("h3"); h.textContent=d.title; card.appendChild(h);
+      var p=document.createElement("p"); p.textContent=d.hint; card.appendChild(p);
+      var opts=document.createElement("div"); opts.className="opts";
+      d.opts.forEach(function(o){
+        var b=document.createElement("button");
+        b.className="opt"; b.textContent=o[1];
+        b.setAttribute("aria-pressed", state.choices[d.key]===o[0] ? "true":"false");
+        b.addEventListener("click",function(){
+          if(state.running) return;
+          state.choices[d.key]=o[0];
+          renderChoices();
+          blip(o[0]===d.good?760:480,0.09,"sine",0.04);
+          ticker.innerHTML="<b>"+d.title+"</b> set to <b>"+o[1]+"</b>. Run the wave to see what it costs — or saves.";
+        });
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+      box.appendChild(card);
+    });
+  }
+
+  function setPhase(n,announce){
+    if(state.running) return;
+    state.phase=n;
+    document.querySelectorAll(".wave").forEach(function(b){
+      b.setAttribute("aria-pressed", Number(b.getAttribute("data-wave"))===n ? "true":"false");
+    });
+    var wave=WAVES[n];
+    $("hudWave").innerHTML="<b>"+WAVE_LABEL[n]+"</b> · "+wave.length+" travelers";
+    $("hudCount").innerHTML="<b>0</b> / "+wave.length+" arrived";
+    $("retryLock").textContent = n===2 ? "· Make100 tool" : "· Make100 wave";
+    $("reviewLock").textContent = n===2 ? "· Make100 tool" : "· Make100 wave";
+    renderChoices();
+    setControlsEnabled(true);
+    if(announce){
+      var goal = n===1 ? "Test all four policies on the identical wave."
+        : "Goal: 0 false-accepts and at least 95% of legit travelers home.";
+      ticker.innerHTML="<b>"+WAVE_LABEL[n]+"</b> ready. "+goal;
+    }
   }
 
   /* ---------------- wave runner ---------------- */
@@ -566,14 +822,14 @@
 
   function runWave(){
     if(state.running) return;
-    var wave=state.phase===1?WAVE1:WAVE2;
+    var wave=WAVES[state.phase];
     stats=freshStats(wave);
     state.running=true;
     verdict.className="verdict"; verdict.innerHTML="";
     setControlsEnabled(false);
     runBtn.textContent="Wave running…";
     renderScores();
-    ticker.innerHTML="Policy <b>"+policyName()+"</b>"+(state.phase===2?toolSummary():"")+" — the wave is coming.";
+    ticker.innerHTML="<b>"+WAVE_LABEL[state.phase]+"</b> · policy <b>"+policyName()+"</b>"+toolSummary()+" — the wave is coming.";
     blip(520,0.2,"sine",0.05);
 
     var idx=0;
@@ -592,6 +848,10 @@
     return {A:"A alone",B:"B alone",OR:"A or B",AND:"A and B"}[state.policy];
   }
   function toolSummary(){
+    if(state.phase>=3){
+      var bad=badChoices().length;
+      return bad? " · "+bad+" side channel"+(bad>1?"s":"")+" still open" : " · every side channel closed";
+    }
     var s=[];
     if(state.retry) s.push("retry ≤3");
     if(state.review) s.push("review queue");
@@ -643,6 +903,13 @@
             paused=reduced?0:26;
             setTimeout(function(){ orb.ring=null; orb.mark=null; },900);
           }
+          var gateVal = s.gate==="A" ? t.a : t.b;
+          if(t.badge && typeof gateVal==="string" && gateVal!=="n" && gateVal!=="u"){
+            orb.ring=s.pass?"#3ddc97":"#ff5d73"; orb.mark=t.badge;
+            orb.markCol=s.pass?"#3ddc97":"#ff5d73";
+            paused=reduced?0:14;
+            setTimeout(function(){ orb.ring=null; orb.mark=null; },750);
+          }
           stage++;
           /* OR: once one gate opens, the other is never consulted */
           if(state.policy==="OR" && s.pass) stage=stops.length;
@@ -691,12 +958,21 @@
       blip(740,0.14,"sine",0.045);
     }else if(t.kind==="legit" && !res.admit){
       stats.points-=30;
-      var why=(t.a==="n"||t.b==="n")?"a noisy signal, no retry":(t.a==="u"||t.b==="u")?"an uncertain file, no review":"a closed gate";
+      var specialWhy={diverse:"correlated retry — same channel, same noise",fatigue:"consent fatigue, prompt after prompt",
+        emergency:"a break-glass budget already spent by attackers",overflow:"queue overflow denying — safe, but delayed",
+        elder:"an elder alone with a shaky signal — assistance would raise legit, not lower the bar"};
+      var why=(t.a==="n"||t.b==="n")?"a noisy signal, no retry":(t.a==="u"||t.b==="u")?"an uncertain file, no review":
+        (specialWhy[t.a]||specialWhy[t.b]||"a closed gate");
       msg="<span class='warn'>● turned away</span> — <b>"+t.label+"</b> is legit, stopped by "+why+".";
       blip(330,0.18,"triangle",0.05);
     }else if(t.kind==="attack" && res.admit){
       stats.atkIn++; stats.points-=150;
-      msg="<span class='bad'>✕ slipped in</span> — <b>"+t.label+"</b> passed "+policyName()+". Metric "+t.metric.toFixed(2)+" looked great. It meant nothing.";
+      var openWhy={reviewRisk:"an imperfect reviewer, error unbudgeted",overflow:"auto-approved queue overflow",
+        fatigue:"a fatigue rubber-stamp",oracle:"verbose errors — an oracle that taught the gate",
+        timing:"early-exit timing that named the gate",delegate:"full delegation, scope never attenuated",
+        offline:"a stale offline cache",federation:"transitive trust in the weakest home"};
+      var via=openWhy[t.a]||openWhy[t.b];
+      msg="<span class='bad'>✕ slipped in</span> — <b>"+t.label+"</b> passed "+policyName()+(via?" through "+via:"")+". Metric "+t.metric.toFixed(2)+" looked great. It meant nothing.";
       blip(160,0.28,"sawtooth",0.05);
     }else{
       stats.points+=40;
@@ -708,7 +984,7 @@
   }
 
   function finishWhenClear(){
-    var wave=state.phase===1?WAVE1:WAVE2;
+    var wave=WAVES[state.phase];
     var iv=setInterval(function(){
       if(stats.arrived>=wave.length && orbs.length===0){
         clearInterval(iv);
@@ -743,36 +1019,67 @@
       }
 
       var testedCount=Object.keys(state.tested).length;
-      if(testedCount>=4){
-        state.phase=2;
-        $("hudWave").innerHTML="<b>Make100 wave</b> · 36 travelers";
-        $("retryLock").textContent="· unlocked";
-        $("reviewLock").textContent="· unlocked";
-        html+="<p><span class='big'>Experiment complete — Make100 tools unlocked.</span> The next wave is harder: adaptive attackers who studied each gate, more noise, more uncertain files. Goal: <b>0 false-accepts and at least 95% of legit travelers home.</b> Retry and the review queue are yours now. Choose well.</p>";
+      if(testedCount>=4 && !state.cleared[1]){
+        state.cleared[1]=true;
+        document.querySelector('.wave[data-wave="1"]').classList.add("cleared");
+        html+="<p><span class='big'>Base experiment complete.</span> Next, the <b>Make100 wave</b>: adaptive attackers who studied each gate, more noise, more uncertain files — and retry + review queue in your hands. Goal: <b>0 false-accepts, at least 95% legit home.</b></p>";
         blip(880,0.3,"sine",0.06); setTimeout(function(){blip(1174,0.35,"sine",0.06);},160);
-      }else{
+      }else if(testedCount<4){
         var left=["A","B","OR","AND"].filter(function(p){return !state.tested[p];})
           .map(function(p){return {A:"A alone",B:"B alone",OR:"A or B",AND:"A and B"}[p];});
         html+="<p>Same wave, next policy: try <b>"+left.join("</b>, then <b>")+"</b>. One variable at a time.</p>";
       }
     }else{
       var goal = stats.atkIn===0 && legitPct>=95;
-      if(goal && !state.won){
-        state.won=true; win=true;
-        $("chkFinal").classList.add("on");
-        html="<h2>🏆 Make100: the home held, and everyone legit got in</h2>"+
-          "<p>False-accept <span class='big'>0.000</span> · legit home <span class='big'>"+legitPct+"%</span> · diversity kept, identity intact.</p>"+
-          "<p>That is the measured law of the repo, in your hands: <b>two half-gates in AND make one gate.</b> Retry refunds noise, never forgery. Review decides by authority, never by metric. The shiny scores of the attackers bought them nothing.</p>"+
-          "<p>Now the honest next step is outside the game: clone <a href='https://github.com/sparkainlp-x/dual-symmetry-gates' target='_blank' rel='noopener' style='color:var(--gold2);font-weight:700'>dual-symmetry-gates</a>, run it, and post your numbers. External replication is still zero — the first clean run gets named.</p>";
+      var waveName={2:"Make100",3:"Deep",4:"Round 3"}[state.phase];
+      if(goal){
+        var firstClear=!state.cleared[state.phase];
+        state.cleared[state.phase]=true;
+        document.querySelector('.wave[data-wave="'+state.phase+'"]').classList.add("cleared");
+        if(state.phase===2) $("chkFinal").classList.add("on");
+        if(state.phase===3) $("chkDeep").classList.add("on");
+        if(state.phase===4){ $("chkRound3").classList.add("on"); win=true; }
+        if(state.phase===2){
+          html="<h2>🏆 Make100: the home held, and everyone legit got in</h2>"+
+            "<p>False-accept <span class='big'>0.000</span> · legit home <span class='big'>"+legitPct+"%</span> · diversity kept, identity intact.</p>"+
+            "<p><b>Two half-gates in AND make one gate.</b> Retry refunds noise, never forgery. Review decides by authority, never by metric.</p>"+
+            "<p>Next, the <b>Deep wave</b> (repo: 15/15 + 15/15): the reviewer is imperfect, the queue saturates, consent gets tired, and attackers spend your break-glass budget before the emergency arrives.</p>";
+        }else if(state.phase===3){
+          html="<h2>🏆 Deep: every pressure answered</h2>"+
+            "<p>False-accept <span class='big'>0.000</span> · legit home <span class='big'>"+legitPct+"%</span> — the one legit traveler in queue overflow was denied and delayed, never auto-approved past.</p>"+
+            "<p>Diverse retry channels, not more of the same noise. Reviewer error budgeted. Overflow denies, never approves. Batched consent stays real consent. The emergency lane was reserved before attackers could spend it.</p>"+
+            "<p>Next, <b>Round 3</b> (repo V2: 24/24 + 24/24), where the law is: <b>every side channel is a third gate in disguise.</b></p>";
+        }else{
+          html="<h2>🏆 Round 3: every side channel closed</h2>"+
+            "<p>False-accept <span class='big'>0.000</span> in the game · legit home <span class='big'>"+legitPct+"%</span>. In the repo, all defenses combined measured legit <span class='big'>0.983</span>, attacks <span class='big'>0.022</span> — close to the wall, honestly not zero.</p>"+
+            "<p>Generic feedback starved the oracle. Constant-time hid which gate spoke. Delegation was attenuated. Elders were assisted — <b>assistance raises legit, never lowers the bar</b>, and the impersonators still bounced. Offline deny-wins beat the stale cache. Federation re-checked locally instead of trusting the weakest home.</p>"+
+            "<p>Now the honest next step is outside the game: clone <a href='https://github.com/sparkainlp-x/dual-symmetry-gates' target='_blank' rel='noopener' style='color:var(--gold2);font-weight:700'>dual-symmetry-gates</a> at main <span class='mono'>3ad8dc6</span>, run it, and post your numbers. External replication is still zero — the first clean run gets named.</p>";
+        }
+        if(!firstClear) html="<h2>Still perfect — "+waveName+" held again.</h2><p>False-accept <span class='big'>0.000</span>, legit home <span class='big'>"+legitPct+"%</span>. Try breaking it: flip one defense back to naive, or switch the policy, and watch which number moves.</p>";
         [660,880,1100,1320].forEach(function(f,i){ setTimeout(function(){blip(f,0.32,"sine",0.06);},i*150); });
         var home=homePos();
         for(var i=0;i<5;i++)(function(k){ setTimeout(function(){ burst(home.x,home.y,["#ffe29a","#7cc7ff","#3ddc97"][k%3],26); },k*180); })(i);
-      }else if(goal){
-        html="<h2>Still perfect.</h2><p>False-accept <span class='big'>0.000</span>, legit home <span class='big'>"+legitPct+"%</span>. Try breaking it: drop a tool, or switch the policy, and watch which number moves.</p>";
       }else if(stats.atkIn>0){
-        html="<h2>"+stats.atkIn+" attacks got in — false-accept "+fa+"</h2><p>Adaptive attackers studied each gate separately. Any policy that lets one gate decide alone — A, B, or OR — hands them the key they already copied. What policy asks both questions, every time?</p>";
+        html="<h2>"+stats.atkIn+" attacks got in — false-accept "+fa+"</h2>";
+        if(state.policy!=="AND"){
+          html+="<p>Policy <b>"+policyName()+"</b> lets one gate decide alone, and attackers studied each gate separately. What policy asks both questions, every time?</p>";
+        }else if(state.phase>=3 && badChoices().length){
+          html+="<p>AND held at the two front gates — the attacks came through the side. Still open: <b>"+
+            badChoices().map(function(d){return d.title.toLowerCase();}).join("</b>, <b>")+
+            "</b>. Every side channel is a third gate in disguise. Close them one at a time and re-run the identical wave.</p>";
+        }else{
+          html+="<p>Adaptive attackers studied each gate separately. Retry and review only help legit travelers — they never open a gate for a forgery. Check the policy, then the tools.</p>";
+        }
       }else{
-        html="<h2>Safe, but "+(100-legitPct)+"% of neighbours are still outside</h2><p>Zero false-accepts, legit home <span class='big'>"+legitPct+"%</span>. Noise and uncertainty are not attacks. Which tools refund noise and review uncertainty — without ever letting a metric decide?</p>";
+        html="<h2>Safe, but "+(100-legitPct)+"% of neighbours are still outside</h2>"+
+          "<p>Zero false-accepts, legit home <span class='big'>"+legitPct+"%</span>.</p>";
+        if(state.phase>=3 && badChoices().length){
+          html+="<p>Safety bought by turning neighbours away is only half the law. Still naive: <b>"+
+            badChoices().map(function(d){return d.title.toLowerCase();}).join("</b>, <b>")+
+            "</b>. Assistance, diverse channels and a reserved lane raise legit — without lowering the bar.</p>";
+        }else{
+          html+="<p>Noise and uncertainty are not attacks. Which tools refund noise and review uncertainty — without ever letting a metric decide?</p>";
+        }
       }
     }
 
@@ -780,8 +1087,11 @@
     var nextBtn=document.createElement("button");
     nextBtn.className="ghost";
     nextBtn.style.marginTop="14px";
-    nextBtn.textContent= win? "Play again ↑" : "Choose the next policy ↑";
+    var goNext = state.cleared[state.phase] && state.phase<4;
+    nextBtn.textContent= goNext ? "Next wave: "+WAVE_LABEL[state.phase+1]+" ↑"
+      : win ? "Play again ↑" : "Adjust policy & defenses ↑";
     nextBtn.addEventListener("click",function(){
+      if(goNext) setPhase(state.phase+1,true);
       document.getElementById("controls").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
     });
     verdict.appendChild(nextBtn);
@@ -791,6 +1101,14 @@
   }
 
   /* ---------------- controls ---------------- */
+  document.querySelectorAll(".wave").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(state.running) return;
+      setPhase(Number(btn.getAttribute("data-wave")),true);
+      blip(560,0.08,"sine",0.035);
+    });
+  });
+
   document.querySelectorAll(".policy").forEach(function(btn){
     btn.addEventListener("click",function(){
       if(state.running) return;
@@ -825,26 +1143,25 @@
 
   $("resetBtn").addEventListener("click",function(){
     if(state.running) return;
-    state.phase=1; state.tested={}; state.retry=false; state.review=false; state.won=false; state.best=null;
+    state.tested={}; state.retry=false; state.review=false; state.won=false; state.best=null;
+    state.cleared={}; state.choices=Object.assign({},NAIVE_CHOICES);
     stats=null; orbs=[]; sparks=[];
     document.querySelectorAll(".policy").forEach(function(b){ b.classList.remove("tested"); });
+    document.querySelectorAll(".wave").forEach(function(b){ b.classList.remove("cleared"); });
     document.querySelectorAll(".check").forEach(function(c){ c.classList.remove("on"); });
     $("toolRetry").setAttribute("aria-pressed","false");
     $("toolReview").setAttribute("aria-pressed","false");
-    $("retryLock").textContent="· locked";
-    $("reviewLock").textContent="· locked";
-    $("hudWave").innerHTML="<b>Wave 1</b> · 24 travelers";
-    $("hudCount").innerHTML="<b>0</b> / 24 arrived";
+    setPhase(1,false);
     $("best").textContent="—";
     ["vLegit","vFalse","vDiv","vIdent"].forEach(function(id){ $(id).textContent="—"; });
     ["barLegit","barFalse","barDiv","barIdent"].forEach(function(id){ $(id).style.width="0"; });
     $("points").textContent="0";
     verdict.className="verdict"; verdict.innerHTML="";
     runBtn.textContent="▶  Run the wave";
-    ticker.innerHTML="Fresh experiment. Pick a policy, run the wave, watch who gets home.";
-    setControlsEnabled(true);
+    ticker.innerHTML="Fresh experiment. Pick a wave and a policy, run it, watch who gets home.";
   });
 
+  setPhase(1,false);
   resize();
   /* canvas may size after fonts/layout settle */
   setTimeout(resize,60);
