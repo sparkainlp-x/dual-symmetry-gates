@@ -11,7 +11,15 @@ Gate A is identity-bound symmetry (identity proof, symmetry residual, fresh nonc
 
 **V2: 13/13 + 13/13** both fresh disjoint seed sets. AND false-accept 0.000, legit acceptance 1.000, diversity 0.999–1.000. A-alone and B-alone each false-accept 0.500. OR false-accept 1.000 — union of holes, not strengths. V1 12/13 FAIL kept in the record.
 
-Run: `python3 audit.py` (numpy only). Tests: `python3 test_gate.py` or pytest where available.
+## Replicate it (one command)
+
+```bash
+git clone https://github.com/sparkainlp-x/dual-symmetry-gates && cd dual-symmetry-gates && python3 run_all.py
+```
+
+That runs all four audits on their frozen fresh seed sets plus every test file (numpy only, ~8 seconds), prints the verdict table, and exits nonzero on any mismatch. Expected: base **13/13 + 13/13**, make100 **13/13 + 13/13**, deep **15/15 + 15/15**, round3 **24/24 + 24/24**, all tests pass. Add `--verbose` for the full audit output. Each audit rewrites its own `results.json`, exactly as running it directly would. External replication is still zero — if your run disagrees, open an issue with your output; if it matches, you are the first clean run and we will name you.
+
+Single waves: `python3 audit.py`, `python3 make100/audit.py`, `python3 deep/audit.py`, `python3 round3/audit.py` (run each from its own folder). Tests: `python3 test_gate.py` has no runner — use pytest where available, or just `run_all.py`.
 
 See `SUMMARY.md` for laws, limits, and next falsifiable steps. Preregistrations frozen with sha256 before code each version.
 
