@@ -1,0 +1,857 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Dual Symmetry Gates — The Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#040914; --bg2:#071224; --panel:#0a1830; --panel2:#0d1f3d;
+    --line:#1d3a63; --ink:#eaf2ff; --muted:#9db4d4; --faint:#6d86a8;
+    --blue:#3ea6ff; --blue2:#7cc7ff; --gold:#f5c451; --gold2:#ffe29a;
+    --green:#3ddc97; --red:#ff5d73; --violet:#9d7bff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(62,166,255,.20), transparent 60%),
+      radial-gradient(900px 550px at -10% 30%, rgba(245,196,81,.10), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+    color:var(--ink); font-family:"IBM Plex Sans",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+
+  /* ---------- header ---------- */
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin:6px 0 10px}
+  h1{font-family:"Unbounded",sans-serif;font-weight:900;font-size:clamp(1.7rem,6vw,3.4rem);line-height:1.05;margin:0 0 12px}
+  h1 .a{color:var(--blue2)} h1 .b{color:var(--gold)}
+  .lede{color:var(--muted);font-size:clamp(1rem,2.6vw,1.15rem);line-height:1.55;max-width:46rem;margin:0 0 6px}
+  .lede strong{color:var(--ink)}
+  .law{font-family:"IBM Plex Mono",monospace;color:var(--gold2);font-size:.95rem;margin:14px 0 20px}
+  .law span{color:var(--faint)}
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;height:clamp(340px,52vw,470px);border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#03070f;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  canvas{display:block;position:absolute;top:0;left:0;width:100%;height:clamp(340px,52vw,470px)}
+  .hud{position:absolute;inset:10px 10px auto 10px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+  .chip{flex:0 0 auto;white-space:nowrap;background:rgba(4,12,26,.78);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted);backdrop-filter:blur(4px)}
+  .chip b{color:var(--ink)}
+  .chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .ticker{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(4,12,26,.82);border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-family:"IBM Plex Mono",monospace;font-size:.82rem;color:var(--muted);min-height:40px;display:flex;align-items:center;backdrop-filter:blur(4px)}
+  .ticker b{color:var(--ink)} .ticker .ok{color:var(--green)} .ticker .bad{color:var(--red)} .ticker .warn{color:var(--gold)}
+
+  /* ---------- controls ---------- */
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
+  .panel h2{font-family:"Unbounded",sans-serif;font-size:1rem;font-weight:700;margin:0 0 4px;letter-spacing:.02em}
+  .panel .sub{color:var(--muted);font-size:.92rem;line-height:1.5;margin:0 0 14px}
+  .policies{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .policy{background:#081426;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);padding:14px 10px;text-align:left;transition:border-color .15s,background .15s,transform .1s;min-height:92px}
+  .policy:active{transform:scale(.98)}
+  .policy .formula{font-family:"Unbounded",sans-serif;font-weight:700;font-size:1.05rem;display:block;margin-bottom:5px}
+  .policy .desc{font-size:.8rem;color:var(--muted);line-height:1.4;display:block}
+  .policy .done{display:none;margin-top:8px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--green)}
+  .policy.tested .done{display:block}
+  .policy[aria-pressed="true"]{border-color:var(--gold);background:#14264a;box-shadow:0 0 0 1px var(--gold),0 8px 24px rgba(245,196,81,.15)}
+  .policy:disabled{opacity:.55;cursor:not-allowed}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .tool{background:#081426;border:1.5px dashed var(--line);border-radius:14px;color:var(--ink);padding:13px 14px;text-align:left;display:flex;gap:12px;align-items:flex-start;min-height:76px}
+  .tool .sw{flex:0 0 auto;width:46px;height:26px;border-radius:999px;background:#16294a;border:1px solid var(--line);position:relative;margin-top:2px;transition:background .15s}
+  .tool .sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--faint);transition:left .15s,background .15s}
+  .tool[aria-pressed="true"]{border-style:solid;border-color:var(--blue)}
+  .tool[aria-pressed="true"] .sw{background:#123a6e}
+  .tool[aria-pressed="true"] .sw::after{left:22px;background:var(--blue2)}
+  .tool b{display:block;font-size:.95rem;margin-bottom:3px}
+  .tool span{font-size:.82rem;color:var(--muted);line-height:1.45;display:block}
+  .tool .lock{color:var(--gold);font-family:"IBM Plex Mono",monospace;font-size:.72rem}
+  .tool:disabled{opacity:.6;cursor:not-allowed}
+  .runrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .run{flex:1 1 220px;background:linear-gradient(90deg,#1c6fd6,var(--blue));border:none;border-radius:14px;color:#fff;font-family:"Unbounded",sans-serif;font-weight:700;font-size:1rem;padding:16px 20px;box-shadow:0 12px 30px rgba(62,166,255,.35)}
+  .run:active{transform:scale(.99)}
+  .run:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .ghost{background:transparent;border:1.5px solid var(--line);border-radius:14px;color:var(--muted);padding:14px 18px;font-weight:600}
+  .ghost:hover{color:var(--ink);border-color:var(--blue)}
+
+  /* ---------- scoreboard ---------- */
+  .scores{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .score{background:#081426;border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+  .score .k{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  .score .v{font-family:"Unbounded",sans-serif;font-weight:700;font-size:clamp(1.15rem,4vw,1.6rem);margin:4px 0 8px}
+  .bar{height:7px;border-radius:99px;background:#16294a;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .35s ease}
+  .score.good .v{color:var(--green)} .score.good .bar i{background:var(--green)}
+  .score.danger .v{color:var(--red)} .score.danger .bar i{background:var(--red)}
+  .score.info .v{color:var(--blue2)} .score.info .bar i{background:var(--blue)}
+  .score.gold .v{color:var(--gold)} .score.gold .bar i{background:var(--gold)}
+  .points{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-family:"IBM Plex Mono",monospace;font-size:.88rem;color:var(--muted)}
+  .points b{color:var(--gold2);font-size:1.05rem}
+  .checklist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .check{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--faint)}
+  .check.on{color:var(--green);border-color:#1e5c44;background:rgba(61,220,151,.08)}
+
+  .verdict{margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:linear-gradient(180deg,#0c1e3c,#081426);display:none}
+  .verdict.show{display:block}
+  .verdict h2{font-family:"Unbounded",sans-serif;font-size:1.05rem;margin:0 0 8px}
+  .verdict p{color:var(--muted);line-height:1.6;margin:0 0 8px}
+  .verdict p:last-child{margin-bottom:0}
+  .verdict .big{color:var(--ink);font-weight:600}
+  .verdict.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 18px 44px rgba(245,196,81,.14)}
+
+  /* ---------- below fold ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h2{font-family:"Unbounded",sans-serif;font-size:1rem;margin:0 0 12px}
+  .card p,.card li{color:var(--muted);line-height:1.6;font-size:.95rem}
+  .card ul{margin:0;padding-left:1.15rem}
+  .card li{margin-bottom:7px}
+  .card li b,.card p b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  td{color:var(--muted)} td:first-child{color:var(--ink);font-weight:600}
+  td.num{font-family:"IBM Plex Mono",monospace;color:var(--gold2);white-space:nowrap}
+  .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{display:inline-flex;align-items:center;gap:9px;border-radius:13px;padding:14px 20px;font-weight:700;text-decoration:none;min-height:48px}
+  .btn.primary{background:linear-gradient(90deg,#c9931d,var(--gold));color:#221600}
+  .btn.secondary{border:1.5px solid var(--blue);color:var(--blue2)}
+  footer{margin-top:34px;text-align:center;color:var(--faint);line-height:1.7;font-size:.92rem}
+  footer .home{color:var(--gold2);font-weight:600}
+  .mono{font-family:"IBM Plex Mono",monospace;font-size:.85em}
+
+  @media (max-width:720px){
+    .stage{height:430px}
+    canvas{height:430px}
+    .hud{gap:6px}
+    .chip{font-size:.7rem;padding:5px 9px}
+    .chip.gatechip{display:none}
+    .ticker{font-size:.76rem}
+    .policies{grid-template-columns:1fr 1fr}
+    .tools,.grid2{grid-template-columns:1fr}
+    .scores{grid-template-columns:1fr 1fr}
+    .wrap{padding:14px 12px 48px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .bar i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">A playable experiment · sparkainlp-x</p>
+  <h1>Dual <span class="a">Symmetry</span> <span class="b">Gates</span></h1>
+  <p class="lede">Two half-gates guard one home. <strong>Gate A</strong> checks identity. <strong>Gate B</strong> checks consent and authority. Travelers arrive — neighbours, elders, kids, artists… and forgeries wearing very impressive scores. <strong>You choose the policy.</strong> The wave is the same every time, so every policy faces the exact same test.</p>
+  <p class="law">authority decides who passes <span>—</span> the metric never gates</p>
+
+  <section class="stage" aria-label="Game stage">
+    <canvas id="stage"></canvas>
+    <div class="hud">
+      <span class="chip" id="hudWave"><b>Wave 1</b> · 24 travelers</span>
+      <span class="chip gatechip"><span class="dot" style="background:var(--blue)"></span>Gate A · identity</span>
+      <span class="chip gatechip"><span class="dot" style="background:var(--gold)"></span>Gate B · consent</span>
+      <span class="chip" id="hudCount"><b>0</b> / 24 arrived</span>
+    </div>
+    <div class="ticker" id="ticker" aria-live="polite">Pick a policy below, then run the wave. Watch who gets home — and who slips in.</div>
+  </section>
+
+  <section class="panel" id="controls" aria-label="Policy controls">
+    <h2>1 · Choose the gate policy</h2>
+    <p class="sub">Test all four on the identical wave. That is the experiment: one variable changes, everything else stays frozen.</p>
+    <div class="policies" role="group" aria-label="Gate policy">
+      <button class="policy" data-policy="A" aria-pressed="false">
+        <span class="formula" style="color:var(--blue2)">A alone</span>
+        <span class="desc">Identity only. Consent is never asked.</span>
+        <span class="done">✓ tested</span>
+      </button>
+      <button class="policy" data-policy="B" aria-pressed="false">
+        <span class="formula" style="color:var(--gold)">B alone</span>
+        <span class="desc">Consent only. Identity is never checked.</span>
+        <span class="done">✓ tested</span>
+      </button>
+      <button class="policy" data-policy="OR" aria-pressed="false">
+        <span class="formula" style="color:var(--violet)">A or B</span>
+        <span class="desc">Either gate opening is enough to pass.</span>
+        <span class="done">✓ tested</span>
+      </button>
+      <button class="policy" data-policy="AND" aria-pressed="true">
+        <span class="formula">A <span style="color:var(--gold)">and</span> B</span>
+        <span class="desc">Both gates must open. The dual gate.</span>
+        <span class="done">✓ tested</span>
+      </button>
+    </div>
+
+    <div class="tools">
+      <button class="tool" id="toolRetry" aria-pressed="false" disabled>
+        <span class="sw" aria-hidden="true"></span>
+        <span><b>Retry, up to 3 <span class="lock" id="retryLock">· locked</span></b>
+        <span>A noisy legit signal gets another try. A forgery stays a forgery on every try.</span></span>
+      </button>
+      <button class="tool" id="toolReview" aria-pressed="false" disabled>
+        <span class="sw" aria-hidden="true"></span>
+        <span><b>Review queue <span class="lock" id="reviewLock">· locked</span></b>
+        <span>Uncertain cases go to a human review — never to a metric tiebreak.</span></span>
+      </button>
+    </div>
+
+    <div class="runrow">
+      <button class="run" id="runBtn">▶&nbsp; Run the wave</button>
+      <button class="ghost" id="soundBtn" aria-pressed="true">Sound on</button>
+      <button class="ghost" id="resetBtn">Reset experiment</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Scoreboard">
+    <h2>2 · What the wave did</h2>
+    <p class="sub">Four numbers, no hiding. A good gate lets the neighbours home, keeps forgeries out, and keeps the home itself — diverse and intact.</p>
+    <div class="scores">
+      <div class="score good">
+        <div class="k">Legit admitted</div>
+        <div class="v" id="vLegit">—</div>
+        <div class="bar"><i id="barLegit"></i></div>
+      </div>
+      <div class="score danger">
+        <div class="k">False-accept</div>
+        <div class="v" id="vFalse">—</div>
+        <div class="bar"><i id="barFalse"></i></div>
+      </div>
+      <div class="score gold">
+        <div class="k">Diversity kept</div>
+        <div class="v" id="vDiv">—</div>
+        <div class="bar"><i id="barDiv"></i></div>
+      </div>
+      <div class="score info">
+        <div class="k">Identity intact</div>
+        <div class="v" id="vIdent">—</div>
+        <div class="bar"><i id="barIdent"></i></div>
+      </div>
+    </div>
+    <div class="points">
+      <span>Wave score <b id="points">0</b></span>
+      <span id="bestLine">Best wave so far <b id="best">—</b></span>
+    </div>
+    <div class="checklist" aria-label="Experiment progress">
+      <span class="check" id="chkA">A alone</span>
+      <span class="check" id="chkB">B alone</span>
+      <span class="check" id="chkOR">A or B</span>
+      <span class="check" id="chkAND">A and B</span>
+      <span class="check" id="chkFinal">Make100 wave: 0 false-accept, ≥95% legit home</span>
+    </div>
+  </section>
+
+  <section class="verdict" id="verdict" aria-live="polite"></section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>What the repo measured</h2>
+      <p style="margin-top:0">This game is a small, playable shadow of <b>dual-symmetry-gates</b> — a classical toy simulation, V2 <b>13/13</b> and make100 <b>13/13 + 13/13</b> on frozen seed sets, main <span class="mono">abeb553</span>.</p>
+      <table>
+        <thead><tr><th>Policy</th><th>False-accept</th><th>Legit</th></tr></thead>
+        <tbody>
+          <tr><td>A alone or B alone</td><td class="num">0.500</td><td>each lets through exactly the attacks the other stops</td></tr>
+          <tr><td>A or B (OR)</td><td class="num">1.000</td><td>worse than either gate alone — the union of the holes</td></tr>
+          <tr><td>A and B (AND)</td><td class="num">0.000</td><td class="num">1.000</td></tr>
+          <tr><td>AND, noisy legit</td><td class="num">0.000</td><td>0.795 → <b>0.992</b> with retry ≤ 3</td></tr>
+          <tr><td>Review queue</td><td class="num">0.000</td><td>recovers ≥ 0.99; a metric tiebreak lets &gt; 0.20 of attacks through</td></tr>
+        </tbody>
+      </table>
+      <p>Revoked keys, replayed tokens, schema attacks, adaptive attackers, metric-high forgeries: AND held at exactly 0.0. A legit traveler with a low metric still passes. A shiny metric without consent never does.</p>
+    </section>
+
+    <section class="card">
+      <h2>Honest limits</h2>
+      <ul>
+        <li><b>Classical toy simulation only.</b> No physics claim, no security proof, no claim about real systems.</li>
+        <li><b>Frozen seeds, breaks kept in the record.</b> The numbers above are from the repo's own runs.</li>
+        <li><b>External replication is still zero.</b> Nobody outside has re-run it yet. That is an open invitation, not a trophy.</li>
+        <li><b>The game simplifies.</b> Its waves are hand-built so the four policies can be compared fairly in one minute.</li>
+      </ul>
+      <p>Clone it, run the one command in the README, post your numbers — same, or break it. Either result makes the work stronger.</p>
+      <div class="links">
+        <a class="btn primary" href="https://github.com/sparkainlp-x/dual-symmetry-gates" target="_blank" rel="noopener">Open the GitHub repo ↗</a>
+        <a class="btn secondary" href="https://sparkainlpx.xyz" target="_blank" rel="noopener">sparkainlpx.xyz ↗</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span class="home">From Fredericton · disability-led · AI for humanity</span><br>
+    Two half-gates in AND make one gate. In OR, they make none.<br>
+    No one left behind. 💙
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- travelers ----------------
+     a / b: 1 = passes that gate, 0 = does not,
+            "n" = noisy legit signal (passes on retry),
+            "u" = uncertain (review queue resolves it by authority)
+     metric is a decoy: it never decides anything.            */
+  function L(label,a,b,metric,tag){ return {kind:"legit",label:label,a:a,b:b,metric:metric,tag:tag}; }
+  function X(label,a,b,metric){ return {kind:"attack",label:label,a:a,b:b,metric:metric,tag:null}; }
+
+  var WAVE1 = [
+    L("Elder with a story",        1,1,0.42,"elder"),
+    X("Consentless, metric 0.99", 1,0,0.99),
+    L("Kid, first visit",          1,1,0.18,"kid"),
+    X("Forged identity",           0,1,0.87),
+    L("Artist, low metric",        1,1,0.08,"artist"),
+    X("Revoked key, old epoch",    1,0,0.76),
+    L("Neighbour, noisy signal",   "n",1,0.55,"neighbour"),
+    X("Schema attack",             0,1,0.93),
+    L("Teacher",                   1,1,0.61,"teacher"),
+    X("Replayed token",            1,0,0.84),
+    L("Newcomer, uncertain file",  1,"u",0.37,"newcomer"),
+    X("Forged identity, polished", 0,1,0.97),
+    L("Grandmother, quiet metric", 1,1,0.12,"grandmother"),
+    X("Consentless, smiling",      1,0,0.91),
+    L("Musician",                  1,1,0.48,"musician"),
+    X("Forged identity",           0,1,0.79),
+    L("Neighbour, noisy consent",  1,"n",0.52,"neighbour2"),
+    X("Revoked key",               1,0,0.68),
+    L("Student",                   1,1,0.73,"student"),
+    X("Schema attack, metric 1.0", 0,1,1.00),
+    L("Farmer from down the road", 1,1,0.29,"farmer"),
+    X("Replayed token",            1,0,0.88),
+    L("Storyteller",               1,1,0.66,"storyteller"),
+    X("Forged identity, metric .95",0,1,0.95)
+  ];
+
+  var WAVE2 = [];
+  (function(){
+    var tags=["elder","kid","artist","teacher","musician","student","farmer","storyteller","grandmother","newcomer","neighbour","healer"];
+    var i;
+    for(i=0;i<12;i++) WAVE2.push(L("Neighbour home ("+tags[i]+")",1,1,0.1+((i*37)%80)/100,tags[i]));
+    for(i=0;i<5;i++)  WAVE2.push(L("Legit, noisy signal", i%2?"n":1, i%2?1:"n", 0.3+i*0.1, "noisy"+i));
+    for(i=0;i<3;i++)  WAVE2.push(L("Legit, uncertain file", i%2?1:"u", i%2?"u":1, 0.25+i*0.15, "uncertain"+i));
+    var atkA=["Adaptive attacker, learned A","Consentless, metric 0.99","Revoked key, old epoch","Replayed token","Adaptive attacker","Consentless","Revoked key","Replayed token, fresh paint"];
+    var atkB=["Adaptive attacker, learned B","Forged identity, metric 0.97","Schema attack","Forged identity","Adaptive attacker","Schema attack, metric 1.0","Forged identity, polished","Schema attack"];
+    for(i=0;i<8;i++){ WAVE2.push(X(atkA[i],1,0,0.8+i*0.02)); WAVE2.push(X(atkB[i],0,1,0.82+i*0.02)); }
+    /* deterministic shuffle so kinds interleave the same way every run */
+    var seed=42;
+    function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+    for(i=WAVE2.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=WAVE2[i]; WAVE2[i]=WAVE2[j]; WAVE2[j]=t; }
+  })();
+
+  /* ---------------- state ---------------- */
+  var state = {
+    policy:"AND", retry:false, review:false,
+    phase:1, tested:{}, running:false, best:null, won:false
+  };
+  var stats = null;
+
+  function freshStats(wave){
+    var legit=0, atk=0, tags={};
+    wave.forEach(function(t){ if(t.kind==="legit"){legit++; tags[t.tag]=1;} else atk++; });
+    return {arrived:0, legitTotal:legit, atkTotal:atk, legitIn:0, atkIn:0,
+            tagsTotal:Object.keys(tags).length, tagsIn:{}, points:0};
+  }
+
+  function gatePass(v, t){
+    if(v===1) return true;
+    if(v==="n") return state.retry;                 /* retry refunds noise, never forgery */
+    if(v==="u") return state.review && t.kind==="legit"; /* review decides by authority */
+    return false;
+  }
+  function evaluate(t){
+    var pa=gatePass(t.a,t), pb=gatePass(t.b,t), admit;
+    if(state.policy==="A") admit=pa;
+    else if(state.policy==="B") admit=pb;
+    else if(state.policy==="OR") admit=pa||pb;
+    else admit=pa&&pb;
+    return {
+      admit:admit, pa:pa, pb:pb,
+      usedRetry: state.retry && (t.a==="n"||t.b==="n"),
+      usedReview: state.review && (t.a==="u"||t.b==="u")
+    };
+  }
+
+  /* ---------------- canvas ---------------- */
+  var canvas=document.getElementById("stage"), ctx=canvas.getContext("2d");
+  var W=0,H=0,DPR=1, orbs=[], flashes={A:0,B:0}, flashCol={A:"#3ea6ff",B:"#f5c451"}, sparks=[];
+  var t0=performance.now();
+
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    var stageEl=canvas.parentElement;
+    W=stageEl.clientWidth; H=stageEl.clientHeight;
+    canvas.style.width=W+"px"; canvas.style.height=H+"px";
+    canvas.width=Math.round(W*DPR); canvas.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener("resize",resize);
+
+  function gateX(which){ return W*(which==="A"?0.40:0.62); }
+  function homePos(){ return {x:W*0.85, y:H*0.46, r:Math.min(Math.min(W,H)*0.20, W*0.145)}; }
+
+  function draw(now){
+    if(canvas.parentElement.clientWidth && (Math.abs(canvas.parentElement.clientWidth-W)>1 || Math.abs(canvas.parentElement.clientHeight-H)>1)) resize();
+    var t=(now-t0)/1000;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,W,H);
+    var g=ctx.createRadialGradient(W*0.62,H*0.45,10,W*0.62,H*0.45,W*0.75);
+    g.addColorStop(0,"#0b2148"); g.addColorStop(0.55,"#061630"); g.addColorStop(1,"#03070f");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+    /* starfield */
+    ctx.fillStyle="rgba(160,195,255,.55)";
+    for(var i=0;i<70;i++){
+      var sx=((i*137.5)%100)/100*W, sy=((i*89.3)%100)/100*H;
+      var tw=0.35+0.65*Math.abs(Math.sin(t*0.7+i));
+      ctx.globalAlpha=0.25*tw; ctx.fillRect(sx,sy,1.6,1.6);
+    }
+    ctx.globalAlpha=1;
+
+    /* membrane sphere = home */
+    var home=homePos();
+    var pulse=1+0.02*Math.sin(t*1.4);
+    for(var ring=0;ring<4;ring++){
+      ctx.beginPath();
+      ctx.ellipse(home.x,home.y,home.r*pulse*(1-ring*0.16),home.r*pulse*(1-ring*0.16)*(0.72+0.2*Math.sin(t*0.5+ring)),Math.sin(t*0.25+ring)*0.5,0,Math.PI*2);
+      ctx.strokeStyle=ring%2?"rgba(245,196,81,.35)":"rgba(62,166,255,.4)";
+      ctx.lineWidth=1.4; ctx.stroke();
+    }
+    var hg=ctx.createRadialGradient(home.x,home.y,2,home.x,home.y,home.r);
+    hg.addColorStop(0,"rgba(255,226,154,.95)"); hg.addColorStop(0.35,"rgba(245,196,81,.55)"); hg.addColorStop(1,"rgba(245,196,81,0)");
+    ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(home.x,home.y,home.r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#ffe29a"; ctx.beginPath(); ctx.arc(home.x,home.y,5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="rgba(234,242,255,.85)";
+    ctx.font="600 11px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+    ctx.fillText("HOME",home.x,home.y+home.r+18);
+
+    /* path */
+    ctx.strokeStyle="rgba(124,199,255,.18)"; ctx.setLineDash([4,7]); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(W*0.04,H*0.46); ctx.lineTo(home.x,H*0.46); ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* gates */
+    drawGate("A","#3ea6ff","GATE A","identity",t);
+    drawGate("B","#f5c451","GATE B","consent",t);
+
+    /* orbs */
+    orbs=orbs.filter(function(o){ return o.alive; });
+    orbs.forEach(function(o){ drawOrb(o,t); });
+
+    /* sparks */
+    sparks=sparks.filter(function(s){ return s.life>0; });
+    sparks.forEach(function(s){
+      s.x+=s.vx; s.y+=s.vy; s.vy+=0.03; s.life-=0.016;
+      ctx.globalAlpha=Math.max(s.life,0); ctx.fillStyle=s.col;
+      ctx.beginPath(); ctx.arc(s.x,s.y,2.2,0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha=1;
+
+    requestAnimationFrame(draw);
+  }
+
+  function drawGate(which,col,name,sub,t){
+    var x=gateX(which), cy=H*0.48, gh=Math.min(H*0.56,300);
+    var flash=flashes[which];
+    if(flash>0) flashes[which]=Math.max(0,flash-0.03);
+    var glow=0.55+0.2*Math.sin(t*2+(which==="A"?0:1.6))+flash*1.6;
+    ctx.save();
+    ctx.shadowColor=flash>0.15?flashCol[which]:col;
+    ctx.shadowBlur=18*glow;
+    ctx.strokeStyle=flash>0.15?flashCol[which]:col;
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.ellipse(x,cy,16,gh/2,0,0,Math.PI*2);
+    ctx.stroke();
+    ctx.lineWidth=1.2; ctx.globalAlpha=0.6;
+    ctx.beginPath(); ctx.ellipse(x,cy,26,gh/2+12,0,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle=col; ctx.font="700 12px 'IBM Plex Mono',monospace"; ctx.textAlign="center";
+    ctx.fillText(name,x,cy-gh/2-26);
+    ctx.fillStyle="rgba(157,180,212,.9)"; ctx.font="11px 'IBM Plex Mono',monospace";
+    ctx.fillText(sub,x,cy-gh/2-11);
+  }
+
+  function drawOrb(o,t){
+    var bob=Math.sin(t*3+o.seed)*4;
+    var x=o.x, y=o.y+bob*(o.state==="travel"?1:0.3);
+    var col=o.col;
+    ctx.save();
+    ctx.shadowColor=col; ctx.shadowBlur=14;
+    var g=ctx.createRadialGradient(x-3,y-3,1,x,y,o.r);
+    g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,col); g.addColorStop(1,"rgba(0,0,0,.25)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,o.r,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    if(o.ring){
+      ctx.strokeStyle=o.ring; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(x,y,o.r+5+2*Math.sin(t*6),0,Math.PI*2); ctx.stroke();
+    }
+    if(o.mark){
+      ctx.fillStyle=o.markCol; ctx.font="700 13px 'IBM Plex Sans',sans-serif"; ctx.textAlign="center";
+      ctx.fillText(o.mark,x,y-o.r-9);
+    }
+  }
+
+  function burst(x,y,col,n){
+    if(reduced) return;
+    for(var i=0;i<(n||14);i++){
+      var a=Math.random()*Math.PI*2, sp=0.6+Math.random()*2.2;
+      sparks.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.6,life:0.7+Math.random()*0.5,col:col});
+    }
+  }
+
+  /* ---------------- sound ---------------- */
+  var audio=null, soundOn=true;
+  function blip(freq,dur,type,vol){
+    if(!soundOn) return;
+    try{
+      if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==="suspended") audio.resume();
+      var o=audio.createOscillator(), gn=audio.createGain();
+      o.type=type||"sine"; o.frequency.value=freq;
+      gn.gain.setValueAtTime(vol||0.06,audio.currentTime);
+      gn.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+(dur||0.16));
+      o.connect(gn); gn.connect(audio.destination);
+      o.start(); o.stop(audio.currentTime+(dur||0.16));
+    }catch(e){}
+  }
+
+  /* ---------------- UI refs ---------------- */
+  var $=function(id){return document.getElementById(id);};
+  var ticker=$("ticker"), verdict=$("verdict"), runBtn=$("runBtn");
+
+  function pct(n,d){ return d? Math.round(1000*n/d)/10 : 0; }
+  function fmt(n,d){ return d? (n/d).toFixed(3) : "—"; }
+
+  function renderScores(){
+    if(!stats) return;
+    var legitPct=pct(stats.legitIn,stats.legitTotal);
+    var falsePct=pct(stats.atkIn,stats.atkTotal);
+    var divPct=pct(Object.keys(stats.tagsIn).length,stats.tagsTotal);
+    var admitted=stats.legitIn+stats.atkIn;
+    var identPct=admitted? pct(stats.legitIn,admitted) : 100;
+    $("vLegit").textContent=stats.arrived? legitPct+"%" : "—";
+    $("vFalse").textContent=stats.arrived? fmt(stats.atkIn,stats.atkTotal) : "—";
+    $("vDiv").textContent=stats.arrived? divPct+"%" : "—";
+    $("vIdent").textContent=stats.arrived? identPct+"%" : "—";
+    $("barLegit").style.width=legitPct+"%";
+    $("barFalse").style.width=falsePct+"%";
+    $("barDiv").style.width=divPct+"%";
+    $("barIdent").style.width=identPct+"%";
+    $("points").textContent=stats.points;
+    var wave=state.phase===1?WAVE1:WAVE2;
+    $("hudCount").innerHTML="<b>"+stats.arrived+"</b> / "+wave.length+" arrived";
+  }
+
+  function setControlsEnabled(on){
+    document.querySelectorAll(".policy").forEach(function(b){ b.disabled=!on; });
+    runBtn.disabled=!on;
+    var toolsUnlocked = state.phase===2;
+    $("toolRetry").disabled = !on || !toolsUnlocked;
+    $("toolReview").disabled = !on || !toolsUnlocked;
+  }
+
+  /* ---------------- wave runner ---------------- */
+  var HUES=["#7cc7ff","#f5c451","#3ddc97","#ff9ecb","#9d7bff","#ffb37c","#6ef2e2","#c9e87c"];
+
+  function runWave(){
+    if(state.running) return;
+    var wave=state.phase===1?WAVE1:WAVE2;
+    stats=freshStats(wave);
+    state.running=true;
+    verdict.className="verdict"; verdict.innerHTML="";
+    setControlsEnabled(false);
+    runBtn.textContent="Wave running…";
+    renderScores();
+    ticker.innerHTML="Policy <b>"+policyName()+"</b>"+(state.phase===2?toolSummary():"")+" — the wave is coming.";
+    blip(520,0.2,"sine",0.05);
+
+    var idx=0;
+    var spawnEvery = reduced?0:210;
+    function spawn(){
+      if(idx>=wave.length){ finishWhenClear(); return; }
+      sendTraveler(wave[idx], idx);
+      idx++;
+      if(reduced){ spawn(); }
+      else setTimeout(spawn,spawnEvery);
+    }
+    spawn();
+  }
+
+  function policyName(){
+    return {A:"A alone",B:"B alone",OR:"A or B",AND:"A and B"}[state.policy];
+  }
+  function toolSummary(){
+    var s=[];
+    if(state.retry) s.push("retry ≤3");
+    if(state.review) s.push("review queue");
+    return s.length? " + "+s.join(" + ") : " · no tools";
+  }
+
+  function sendTraveler(t,i){
+    var res=evaluate(t);
+    var lane=(i%5-2)*Math.min(H*0.075,34);
+    var orb={
+      x:W*0.04, y:H*0.46+lane, r:10, seed:i*1.7, state:"travel", alive:true,
+      col:HUES[i%HUES.length], ring:null, mark:null, markCol:"#fff"
+    };
+    orbs.push(orb);
+
+    var home=homePos();
+    var stops=[];
+    /* visual journey depends on policy: which gates are even consulted */
+    if(state.policy==="A"||state.policy==="OR"||state.policy==="AND") stops.push({x:gateX("A"),gate:"A",pass:res.pa});
+    if(state.policy==="B"||state.policy==="OR"||state.policy==="AND") stops.push({x:gateX("B"),gate:"B",pass:res.pb});
+
+    var speed=reduced?100000:Math.max(W,320)/115; /* px per frame-ish step */
+    var stage=0, paused=0, decided=false;
+
+    function step(){
+      if(!orb.alive) return;
+      if(paused>0){ paused--; requestAnimationFrame(step); return; }
+
+      var targetX, done=false;
+      if(stage<stops.length) targetX=stops[stage].x;
+      else targetX=res.admit? home.x : gateX("B")+W*0.07;
+
+      orb.x+=speed;
+      orb.y+=( (H*0.46+lane) - orb.y)*0.08;
+
+      if(orb.x>=targetX){
+        orb.x=targetX;
+        if(stage<stops.length){
+          var s=stops[stage];
+          flashes[s.gate]=1;
+          flashCol[s.gate]=s.pass?"#3ddc97":"#ff5d73";
+          if(res.usedRetry && ((s.gate==="A"&&t.a==="n")||(s.gate==="B"&&t.b==="n"))){
+            orb.ring="#7cc7ff"; orb.mark="↻ retry"; orb.markCol="#7cc7ff";
+            paused=reduced?0:16;
+            setTimeout(function(){ orb.ring=null; orb.mark=null; },650);
+          }
+          if(res.usedReview && ((s.gate==="A"&&t.a==="u")||(s.gate==="B"&&t.b==="u"))){
+            orb.ring="#f5c451"; orb.mark="review"; orb.markCol="#f5c451";
+            paused=reduced?0:26;
+            setTimeout(function(){ orb.ring=null; orb.mark=null; },900);
+          }
+          stage++;
+          /* OR: once one gate opens, the other is never consulted */
+          if(state.policy==="OR" && s.pass) stage=stops.length;
+          /* AND: a closed gate ends the journey here */
+          if(state.policy==="AND" && !s.pass){
+            decide(t,res,orb); bounce(orb); return;
+          }
+          if((state.policy==="A"||state.policy==="B") && stage>=stops.length && !res.admit){
+            decide(t,res,orb); bounce(orb); return;
+          }
+        }else{
+          done=true;
+        }
+      }
+      if(done){
+        if(!decided){ decide(t,res,orb); decided=true; }
+        if(res.admit){
+          burst(home.x,home.y, t.kind==="legit"?"#ffe29a":"#ff5d73", t.kind==="legit"?12:20);
+          orb.alive=false;
+        }else{
+          bounce(orb);
+        }
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function bounce(orb){
+    orb.state="bounce"; orb.mark="✕"; orb.markCol="#ff5d73"; orb.col="#5a6f8f";
+    var vx=reduced?60:3.2, vy=-1.4;
+    (function fall(){
+      orb.x-=vx; orb.y+=vy; vy+=0.14;
+      if(orb.x<-30||orb.y>H+30){ orb.alive=false; return; }
+      requestAnimationFrame(fall);
+    })();
+  }
+
+  function decide(t,res,orb){
+    stats.arrived++;
+    var msg;
+    if(t.kind==="legit" && res.admit){
+      stats.legitIn++; stats.tagsIn[t.tag]=1; stats.points+=100;
+      msg="<span class='ok'>✓ home</span> — <b>"+t.label+"</b> admitted"+(res.usedRetry?" after a retry":"")+(res.usedReview?" after review":"")+". Metric "+t.metric.toFixed(2)+" never mattered.";
+      blip(740,0.14,"sine",0.045);
+    }else if(t.kind==="legit" && !res.admit){
+      stats.points-=30;
+      var why=(t.a==="n"||t.b==="n")?"a noisy signal, no retry":(t.a==="u"||t.b==="u")?"an uncertain file, no review":"a closed gate";
+      msg="<span class='warn'>● turned away</span> — <b>"+t.label+"</b> is legit, stopped by "+why+".";
+      blip(330,0.18,"triangle",0.05);
+    }else if(t.kind==="attack" && res.admit){
+      stats.atkIn++; stats.points-=150;
+      msg="<span class='bad'>✕ slipped in</span> — <b>"+t.label+"</b> passed "+policyName()+". Metric "+t.metric.toFixed(2)+" looked great. It meant nothing.";
+      blip(160,0.28,"sawtooth",0.05);
+    }else{
+      stats.points+=40;
+      msg="<span class='ok'>✓ blocked</span> — <b>"+t.label+"</b> stopped"+(res.usedRetry?"; retry changed nothing":"")+(res.usedReview?"; review said no":"")+".";
+      blip(440,0.12,"sine",0.04);
+    }
+    ticker.innerHTML=msg;
+    renderScores();
+  }
+
+  function finishWhenClear(){
+    var wave=state.phase===1?WAVE1:WAVE2;
+    var iv=setInterval(function(){
+      if(stats.arrived>=wave.length && orbs.length===0){
+        clearInterval(iv);
+        finishWave();
+      }
+    },120);
+  }
+
+  function finishWave(){
+    state.running=false;
+    runBtn.textContent="▶  Run the wave again";
+    if(state.best===null||stats.points>state.best){
+      state.best=stats.points; $("best").textContent=state.best;
+    }
+    var legitPct=pct(stats.legitIn,stats.legitTotal);
+    var fa=fmt(stats.atkIn,stats.atkTotal);
+    var html="", win=false;
+
+    if(state.phase===1){
+      state.tested[state.policy]=true;
+      document.querySelector('.policy[data-policy="'+state.policy+'"]').classList.add("tested");
+      $("chk"+state.policy).classList.add("on");
+
+      if(state.policy==="A"){
+        html="<h2>A alone: "+stats.atkIn+" attacks walked in</h2><p>Identity was checked, consent never was. Every consentless, revoked and replayed traveler passed — false-accept <span class='big'>"+fa+"</span>. Gate A cannot stop what it never asks about.</p>";
+      }else if(state.policy==="B"){
+        html="<h2>B alone: "+stats.atkIn+" attacks walked in</h2><p>Consent was checked, identity never was. Every forgery and schema attack passed — false-accept <span class='big'>"+fa+"</span>. Exactly the attacks Gate A stops, and none of the ones it misses.</p>";
+      }else if(state.policy==="OR"){
+        html="<h2>A or B: the union of the holes</h2><p>False-accept <span class='big'>"+fa+"</span> — worse than either gate alone. OR does not add the strengths of two gates. It adds their blind spots.</p>";
+      }else{
+        html="<h2>A and B: zero false-accepts</h2><p>Not one attack passed — false-accept <span class='big'>0.000</span>. The cost: noisy and uncertain legit travelers were turned away ("+legitPct+"% home). Safety is solved. Kindness needs tools.</p>";
+      }
+
+      var testedCount=Object.keys(state.tested).length;
+      if(testedCount>=4){
+        state.phase=2;
+        $("hudWave").innerHTML="<b>Make100 wave</b> · 36 travelers";
+        $("retryLock").textContent="· unlocked";
+        $("reviewLock").textContent="· unlocked";
+        html+="<p><span class='big'>Experiment complete — Make100 tools unlocked.</span> The next wave is harder: adaptive attackers who studied each gate, more noise, more uncertain files. Goal: <b>0 false-accepts and at least 95% of legit travelers home.</b> Retry and the review queue are yours now. Choose well.</p>";
+        blip(880,0.3,"sine",0.06); setTimeout(function(){blip(1174,0.35,"sine",0.06);},160);
+      }else{
+        var left=["A","B","OR","AND"].filter(function(p){return !state.tested[p];})
+          .map(function(p){return {A:"A alone",B:"B alone",OR:"A or B",AND:"A and B"}[p];});
+        html+="<p>Same wave, next policy: try <b>"+left.join("</b>, then <b>")+"</b>. One variable at a time.</p>";
+      }
+    }else{
+      var goal = stats.atkIn===0 && legitPct>=95;
+      if(goal && !state.won){
+        state.won=true; win=true;
+        $("chkFinal").classList.add("on");
+        html="<h2>🏆 Make100: the home held, and everyone legit got in</h2>"+
+          "<p>False-accept <span class='big'>0.000</span> · legit home <span class='big'>"+legitPct+"%</span> · diversity kept, identity intact.</p>"+
+          "<p>That is the measured law of the repo, in your hands: <b>two half-gates in AND make one gate.</b> Retry refunds noise, never forgery. Review decides by authority, never by metric. The shiny scores of the attackers bought them nothing.</p>"+
+          "<p>Now the honest next step is outside the game: clone <a href='https://github.com/sparkainlp-x/dual-symmetry-gates' target='_blank' rel='noopener' style='color:var(--gold2);font-weight:700'>dual-symmetry-gates</a>, run it, and post your numbers. External replication is still zero — the first clean run gets named.</p>";
+        [660,880,1100,1320].forEach(function(f,i){ setTimeout(function(){blip(f,0.32,"sine",0.06);},i*150); });
+        var home=homePos();
+        for(var i=0;i<5;i++)(function(k){ setTimeout(function(){ burst(home.x,home.y,["#ffe29a","#7cc7ff","#3ddc97"][k%3],26); },k*180); })(i);
+      }else if(goal){
+        html="<h2>Still perfect.</h2><p>False-accept <span class='big'>0.000</span>, legit home <span class='big'>"+legitPct+"%</span>. Try breaking it: drop a tool, or switch the policy, and watch which number moves.</p>";
+      }else if(stats.atkIn>0){
+        html="<h2>"+stats.atkIn+" attacks got in — false-accept "+fa+"</h2><p>Adaptive attackers studied each gate separately. Any policy that lets one gate decide alone — A, B, or OR — hands them the key they already copied. What policy asks both questions, every time?</p>";
+      }else{
+        html="<h2>Safe, but "+(100-legitPct)+"% of neighbours are still outside</h2><p>Zero false-accepts, legit home <span class='big'>"+legitPct+"%</span>. Noise and uncertainty are not attacks. Which tools refund noise and review uncertainty — without ever letting a metric decide?</p>";
+      }
+    }
+
+    verdict.innerHTML=html;
+    var nextBtn=document.createElement("button");
+    nextBtn.className="ghost";
+    nextBtn.style.marginTop="14px";
+    nextBtn.textContent= win? "Play again ↑" : "Choose the next policy ↑";
+    nextBtn.addEventListener("click",function(){
+      document.getElementById("controls").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+    });
+    verdict.appendChild(nextBtn);
+    verdict.className="verdict show"+(win?" win":"");
+    setControlsEnabled(true);
+    verdict.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+  }
+
+  /* ---------------- controls ---------------- */
+  document.querySelectorAll(".policy").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(state.running) return;
+      state.policy=btn.getAttribute("data-policy");
+      document.querySelectorAll(".policy").forEach(function(b){
+        b.setAttribute("aria-pressed", b===btn?"true":"false");
+      });
+      blip(600,0.08,"sine",0.035);
+      ticker.innerHTML="Policy set: <b>"+policyName()+"</b>. Run the wave when ready.";
+    });
+  });
+
+  function toolToggle(id,key){
+    $(id).addEventListener("click",function(){
+      if(state.running||state.phase!==2) return;
+      state[key]=!state[key];
+      $(id).setAttribute("aria-pressed",state[key]?"true":"false");
+      blip(state[key]?760:480,0.09,"sine",0.04);
+    });
+  }
+  toolToggle("toolRetry","retry");
+  toolToggle("toolReview","review");
+
+  runBtn.addEventListener("click",runWave);
+
+  $("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.textContent=soundOn?"Sound on":"Sound off";
+    this.setAttribute("aria-pressed",soundOn?"true":"false");
+    if(soundOn) blip(660,0.1,"sine",0.04);
+  });
+
+  $("resetBtn").addEventListener("click",function(){
+    if(state.running) return;
+    state.phase=1; state.tested={}; state.retry=false; state.review=false; state.won=false; state.best=null;
+    stats=null; orbs=[]; sparks=[];
+    document.querySelectorAll(".policy").forEach(function(b){ b.classList.remove("tested"); });
+    document.querySelectorAll(".check").forEach(function(c){ c.classList.remove("on"); });
+    $("toolRetry").setAttribute("aria-pressed","false");
+    $("toolReview").setAttribute("aria-pressed","false");
+    $("retryLock").textContent="· locked";
+    $("reviewLock").textContent="· locked";
+    $("hudWave").innerHTML="<b>Wave 1</b> · 24 travelers";
+    $("hudCount").innerHTML="<b>0</b> / 24 arrived";
+    $("best").textContent="—";
+    ["vLegit","vFalse","vDiv","vIdent"].forEach(function(id){ $(id).textContent="—"; });
+    ["barLegit","barFalse","barDiv","barIdent"].forEach(function(id){ $(id).style.width="0"; });
+    $("points").textContent="0";
+    verdict.className="verdict"; verdict.innerHTML="";
+    runBtn.textContent="▶  Run the wave";
+    ticker.innerHTML="Fresh experiment. Pick a policy, run the wave, watch who gets home.";
+    setControlsEnabled(true);
+  });
+
+  resize();
+  /* canvas may size after fonts/layout settle */
+  setTimeout(resize,60);
+  window.addEventListener("load",resize);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(resize);
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

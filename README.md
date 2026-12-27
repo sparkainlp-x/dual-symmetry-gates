@@ -14,3 +14,7 @@ Gate A is identity-bound symmetry (identity proof, symmetry residual, fresh nonc
 Run: `python3 audit.py` (numpy only). Tests: `python3 test_gate.py` or pytest where available.
 
 See `SUMMARY.md` for laws, limits, and next falsifiable steps. Preregistrations frozen with sha256 before code each version.
+
+## Play the game 🎮
+
+Open [`game.html`](game.html) in a browser — no install. Test A alone, B alone, OR, and AND (dual) on the same wave of legit neighbours and attacks, then unlock the Make100 wave with retry and review-queue tools. Same measured laws as the audits: OR is the union of holes, AND false-accept 0.000, metrics never gate.
