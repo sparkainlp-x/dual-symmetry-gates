@@ -1,0 +1,110 @@
+{
+  "set_A": {
+    "A": {
+      "false_accept_rate": 0.5,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 1.0,
+      "diversity_mean": 0.46027487762799646,
+      "identity_preservation_mean": 0.301025390625
+    },
+    "B": {
+      "false_accept_rate": 0.5,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 0.0,
+      "diversity_mean": 0.45252663730574216,
+      "identity_preservation_mean": 0.295654296875
+    },
+    "OR": {
+      "false_accept_rate": 1.0,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 1.0,
+      "diversity_mean": 0.2266783887900298,
+      "identity_preservation_mean": 0.184326171875
+    },
+    "AND": {
+      "false_accept_rate": 0.0,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 0.0,
+      "diversity_mean": 0.9994848784925341,
+      "identity_preservation_mean": 1.0
+    },
+    "hash_match_seeds": 128,
+    "n_seeds": 128
+  },
+  "set_B": {
+    "A": {
+      "false_accept_rate": 0.5,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 1.0,
+      "diversity_mean": 0.4538647889294086,
+      "identity_preservation_mean": 0.2977294921875
+    },
+    "B": {
+      "false_accept_rate": 0.5,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 0.0,
+      "diversity_mean": 0.4546987872262217,
+      "identity_preservation_mean": 0.29931640625
+    },
+    "OR": {
+      "false_accept_rate": 1.0,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 1.0,
+      "diversity_mean": 0.23315836144484794,
+      "identity_preservation_mean": 0.1842041015625
+    },
+    "AND": {
+      "false_accept_rate": 0.0,
+      "legit_acceptance": 1.0,
+      "metric_low_acceptance": 1.0,
+      "metric_high_no_consent_acceptance": 0.0,
+      "diversity_mean": 0.9995385607260729,
+      "identity_preservation_mean": 1.0
+    },
+    "hash_match_seeds": 128,
+    "n_seeds": 128
+  },
+  "verdicts": {
+    "set_A": {
+      "C1": true,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "C6": true,
+      "C7": true,
+      "C8": true,
+      "C9": true,
+      "C10": true,
+      "C11": true,
+      "C12": true,
+      "C13": true
+    },
+    "set_B": {
+      "C1": true,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "C6": true,
+      "C7": true,
+      "C8": true,
+      "C9": true,
+      "C10": true,
+      "C11": true,
+      "C12": true,
+      "C13": true
+    }
+  },
+  "score": {
+    "set_A": "13/13",
+    "set_B": "13/13"
+  }
+}
